@@ -89,7 +89,7 @@ function SectionColorPicker({ current, onChange, language }: { current: AreaColo
   );
 }
 
-export default function Dashboard({ workspace, pending, date, onView, onCreate, onEdit, onEditArea, onToggle, onArea, onFile, onDelete, onQuickAdd, language }: any) {
+export default function Dashboard({ workspace, pending, date, onView, onCreate, onEdit, onEditArea, onToggle, onArea, onFile, onDelete, onQuickAdd, onOpenJournal, language }: any) {
 
   if (!workspace) {
     return (
@@ -588,18 +588,15 @@ export default function Dashboard({ workspace, pending, date, onView, onCreate, 
         {/* Personal Journal Section under Tasks */}
         {(() => {
           const selectedDateStr = date || dateISO();
-          const existingJournal = items.find((item: any) => item.kind === "note" && (item.title?.includes(selectedDateStr) || item.data.date === selectedDateStr || item.data.isJournal));
+          const existingJournal = items.find((item: any) => item.kind === "note" && (item.title?.includes(selectedDateStr) || item.data?.date === selectedDateStr || item.data?.isJournal));
 
-          const handleOpenJournal = () => {
-            if (existingJournal) {
-              onEdit({ ...existingJournal, isJournal: true, journalDate: selectedDateStr } as any);
+          const handleJournalClick = () => {
+            if (onOpenJournal) {
+              onOpenJournal(selectedDateStr);
+            } else if (existingJournal) {
+              onEdit(existingJournal);
             } else {
-              onEdit({
-                kind: "note",
-                isJournal: true,
-                journalDate: selectedDateStr,
-                item: null
-              } as any);
+              onCreate("note");
             }
           };
 
@@ -616,7 +613,7 @@ export default function Dashboard({ workspace, pending, date, onView, onCreate, 
                     onChange={(color) => changeSectionColor("journal", color)}
                     language={language}
                   />
-                  <button onClick={handleOpenJournal}>
+                  <button onClick={handleJournalClick}>
                     {existingJournal ? (language === "tr" ? "Günlüğü Aç" : "Open Journal") : (language === "tr" ? "Günlük Yaz" : "Write Journal")}
                   </button>
                 </div>
@@ -639,7 +636,7 @@ export default function Dashboard({ workspace, pending, date, onView, onCreate, 
                   </div>
                   <button
                     type="button"
-                    onClick={handleOpenJournal}
+                    onClick={handleJournalClick}
                     style={{
                       padding: "7px 16px",
                       backgroundColor: "#16132c",
@@ -660,7 +657,7 @@ export default function Dashboard({ workspace, pending, date, onView, onCreate, 
                 </div>
 
                 <div
-                  onClick={handleOpenJournal}
+                  onClick={handleJournalClick}
                   style={{
                     padding: "14px",
                     backgroundColor: "#f8fafc",

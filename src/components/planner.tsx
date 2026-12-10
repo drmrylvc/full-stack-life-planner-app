@@ -12,6 +12,7 @@ import { LanguageMenu } from "./language-menu";
 import { MobileAccessDialog } from "./mobile-access-dialog";
 import { SearchDialog } from "./search-dialog";
 import { AddAnythingDialog, EditorDialog } from "./editor-dialogs";
+import { JournalDialog } from "./journal-dialog";
 import ResourceViews from "./resource-views";
 import { Brand, EmptyState, Spinner } from "./ui";
 import { useWorkspace } from "./use-workspace";
@@ -44,6 +45,7 @@ export default function Planner() {
   const [date, setDate] = useState(dateISO);
   const [language, setLanguage] = useState<Lang>("en");
   const [editor, setEditor] = useState<EditorState | null>(null);
+  const [journalDate, setJournalDate] = useState<string | null>(null);
   const [quickAdd, setQuickAdd] = useState(false);
   const [previewFile, setPreviewFile] = useState<PlannerItem | null>(null);
   // Add this line back right under your other state triggers (like const [editor, setEditor]...):
@@ -267,6 +269,7 @@ export default function Planner() {
               });
             }}
             onQuickAdd={() => setQuickAdd(true)}
+            onOpenJournal={(dateStr: string) => setJournalDate(dateStr)}
             language={language}
           />
         ) : (
@@ -375,6 +378,21 @@ export default function Planner() {
             }
           }}
         />
+    )}
+
+    {journalDate && (
+      <JournalDialog
+        dateStr={journalDate}
+        existingItem={workspace?.items.find((item: any) => item.kind === "note" && (item.title?.includes(journalDate) || item.data?.date === journalDate || item.data?.isJournal)) || null}
+        language={language}
+        onClose={() => setJournalDate(null)}
+        onSave={handleSaveJournal}
+        onDelete={async (item) => {
+          await remove({ kind: "note", item });
+          setJournalDate(null);
+        }}
+      />
+    )}
     )}
 
     {/* 📥 PRESERVE ACCOUNTS, SCREEN SETTINGS, AND MANIFEST FILES SECURELY BELOW */}
