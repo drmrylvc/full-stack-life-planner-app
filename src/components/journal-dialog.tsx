@@ -27,7 +27,7 @@ export function JournalDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const safeDateStr = dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? dateStr : dateISO();
+  const safeDateStr = typeof dateStr === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? dateStr : dateISO();
   const formattedDate = formatDate(safeDateStr, { weekday: "long", month: "long", day: "numeric", year: "numeric" }, localeFor(language));
 
   const handleSave = async (e: FormEvent) => {

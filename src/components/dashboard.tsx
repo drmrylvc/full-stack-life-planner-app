@@ -594,7 +594,8 @@ export default function Dashboard({ workspace, pending, date, onView, onCreate, 
             item.data?.date === selectedDateStr
           ));
 
-          const handleJournalClick = () => {
+          const handleJournalClick = (e?: any) => {
+            if (e && typeof e.stopPropagation === "function") e.stopPropagation();
             if (onOpenJournal) {
               onOpenJournal(selectedDateStr);
             } else if (existingJournal) {
