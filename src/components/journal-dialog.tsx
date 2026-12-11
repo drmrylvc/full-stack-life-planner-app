@@ -5,7 +5,7 @@ import { Check, Trash2 } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
 import { localeFor, translate } from "@/lib/i18n";
 import type { PlannerItem } from "@/lib/types";
-import { formatDate } from "@/lib/utils";
+import { dateISO, formatDate } from "@/lib/utils";
 import { Modal, Spinner } from "./ui";
 
 export function JournalDialog({
