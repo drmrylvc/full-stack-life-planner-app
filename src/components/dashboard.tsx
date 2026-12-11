@@ -596,6 +596,7 @@ export default function Dashboard({ workspace, pending, date, onView, onCreate, 
 
           const handleJournalClick = (e?: any) => {
             if (e && typeof e.stopPropagation === "function") e.stopPropagation();
+            if (e && typeof e.preventDefault === "function") e.preventDefault();
             if (onOpenJournal) {
               onOpenJournal(selectedDateStr);
             } else if (existingJournal) {
@@ -618,7 +619,7 @@ export default function Dashboard({ workspace, pending, date, onView, onCreate, 
                     onChange={(color) => changeSectionColor("journal", color)}
                     language={language}
                   />
-                  <button onClick={handleJournalClick}>
+                  <button type="button" onClick={handleJournalClick}>
                     {existingJournal ? (language === "tr" ? "Günlüğü Aç" : "Open Journal") : (language === "tr" ? "Günlük Yaz" : "Write Journal")}
                   </button>
                 </div>
