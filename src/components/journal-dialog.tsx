@@ -1,14 +1,54 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { Check, Trash2 } from "lucide-react";
+import { useState, type FormEvent, Component, type ReactNode } from "react";
+import { Check, Trash2, AlertCircle } from "lucide-react";
 import type { Lang, TranslationKey } from "@/lib/i18n";
 import { localeFor, translate } from "@/lib/i18n";
 import type { PlannerItem } from "@/lib/types";
 import { dateISO, formatDate } from "@/lib/utils";
 import { Modal, Spinner } from "./ui";
 
-export function JournalDialog({
+class JournalErrorBoundary extends Component<{ children: ReactNode; onClose: () => void }, { hasError: boolean; errorMsg: string }> {
+  state = { hasError: false, errorMsg: "" };
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, errorMsg: error.message || "Unknown error" };
+  }
+  componentDidCatch(error: Error, errorInfo: any) {
+    console.error("JournalDialog crashed:", error, errorInfo);
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <Modal title="Journal" eyebrow="ezlife26" onClose={this.props.onClose} wide={false}>
+          <div style={{ padding: "20px", textAlign: "center", display: "flex", flexDirection: "column", gap: "12px", alignItems: "center" }}>
+            <AlertCircle size={36} color="#ef4444" />
+            <h3 style={{ fontSize: "16px", fontWeight: "700", color: "#16132c", margin: 0 }}>Couldn't load journal page</h3>
+            <p style={{ fontSize: "13px", color: "#64748b", margin: 0 }}>{this.state.errorMsg}</p>
+            <button className="button primary" onClick={this.props.onClose} style={{ marginTop: "10px" }}>Close</button>
+          </div>
+        </Modal>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+export function JournalDialog(props: {
+  dateStr: string;
+  existingItem?: PlannerItem | null;
+  language?: Lang;
+  onClose: () => void;
+  onSave: (title: string, description: string, dateStr: string, existingItem?: PlannerItem | null) => Promise<unknown>;
+  onDelete?: (item: PlannerItem) => void;
+}) {
+  return (
+    <JournalErrorBoundary onClose={props.onClose}>
+      <JournalDialogContent {...props} />
+    </JournalErrorBoundary>
+  );
+}
+
+function JournalDialogContent({
   dateStr,
   existingItem,
   language = "en",
@@ -23,18 +63,34 @@ export function JournalDialog({
   onSave: (title: string, description: string, dateStr: string, existingItem?: PlannerItem | null) => Promise<unknown>;
   onDelete?: (item: PlannerItem) => void;
 }) {
-  const [text, setText] = useState(
-    existingItem && existingItem.data && typeof existingItem.data === "object"
-      ? (existingItem.data.description || "")
-      : ""
-  );
+  const [text, setText] = useState(() => {
+    try {
+      return existingItem && existingItem.data && typeof existingItem.data === "object"
+        ? (existingItem.data.description || "")
+        : "";
+    } catch (e) {
+      return "";
+    }
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const tr = (key: TranslationKey, vars?: Record<string, string | number>) => translate(language, key, vars);
+  const tr = (key: TranslationKey, vars?: Record<string, string | number>) => {
+    try {
+      return translate(language, key, vars);
+    } catch (e) {
+      return key;
+    }
+  };
 
   const safeDateStr = typeof dateStr === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? dateStr : dateISO();
-  const formattedDate = formatDate(safeDateStr, { weekday: "long", month: "long", day: "numeric", year: "numeric" }, localeFor(language));
+  const formattedDate = (() => {
+    try {
+      return formatDate(safeDateStr, { weekday: "long", month: "long", day: "numeric", year: "numeric" }, localeFor(language));
+    } catch (e) {
+      return safeDateStr;
+    }
+  })();
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
@@ -55,7 +111,7 @@ export function JournalDialog({
 
   return (
     <Modal
-      title={`📖 Journal · ${formatDate(safeDateStr, { weekday: "long", month: "long", day: "numeric" }, localeFor(language))}`}
+      title={`📖 Journal · ${formattedDate}`}
       eyebrow="ezlife26 · PERSONAL NOTEBOOK"
       onClose={onClose}
       disableClose={busy}
