@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Check, Trash2 } from "lucide-react";
-import type { Lang } from "@/lib/i18n";
+import type { Lang, TranslationKey } from "@/lib/i18n";
 import { localeFor, translate } from "@/lib/i18n";
 import type { PlannerItem } from "@/lib/types";
 import { dateISO, formatDate } from "@/lib/utils";
@@ -30,6 +30,8 @@ export function JournalDialog({
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  const tr = (key: TranslationKey, vars?: Record<string, string | number>) => translate(language, key, vars);
 
   const safeDateStr = typeof dateStr === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? dateStr : dateISO();
   const formattedDate = formatDate(safeDateStr, { weekday: "long", month: "long", day: "numeric", year: "numeric" }, localeFor(language));
@@ -111,17 +113,17 @@ export function JournalDialog({
               disabled={busy}
               style={{ display: "flex", alignItems: "center", gap: "6px", color: "#ef4444", background: "transparent", border: "none", cursor: "pointer", fontWeight: "600", fontSize: "13px" }}
             >
-              <Trash2 size={16} /> {language === "tr" ? "Günlüğü Sil" : "Delete Journal"}
+              <Trash2 size={16} /> {tr("delete")}
             </button>
           ) : <div />}
 
           <div style={{ display: "flex", gap: "10px" }}>
             <button type="button" className="button secondary" onClick={onClose} disabled={busy}>
-              {translate(language, "cancel" as any) || "Cancel"}
+              {tr("cancel")}
             </button>
             <button type="submit" className="button primary" disabled={busy} style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               {busy ? <Spinner size={16}/> : <Check size={16}/>}
-              {language === "tr" ? "Günlüğü Kaydet" : "Save Journal"}
+              {tr("save")}
             </button>
           </div>
         </div>

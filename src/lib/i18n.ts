@@ -32,6 +32,9 @@ const copy = {
         addAsTask: "Add as a Task",
         addAsTaskHint: "Link a recurring action plan to reach this target.",
         addFile: "Add File",
+        cancel: "Cancel",
+        save: "Save",
+        delete: "Delete",
   },
   tr: {
     goodMorning: "Günaydın", goodAfternoon: "İyi günler", goodEvening: "İyi akşamlar",
@@ -60,6 +63,9 @@ const copy = {
       addAsTask: "Görev Olarak Ekle",
       addAsTaskHint: "Bu hedefe ulaştıracak tekrarlayan bir eylem planı bağla.",
       addFile: "Dosya Ekle",
+      cancel: "İptal",
+      save: "Kaydet",
+      delete: "Sil",
       },
   fr: {
     goodMorning: "Bonjour", goodAfternoon: "Bon après-midi", goodEvening: "Bonsoir",
