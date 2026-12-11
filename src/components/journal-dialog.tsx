@@ -23,7 +23,11 @@ export function JournalDialog({
   onSave: (title: string, description: string, dateStr: string, existingItem?: PlannerItem | null) => Promise<unknown>;
   onDelete?: (item: PlannerItem) => void;
 }) {
-  const [text, setText] = useState(existingItem?.data?.description || "");
+  const [text, setText] = useState(
+    existingItem && existingItem.data && typeof existingItem.data === "object"
+      ? (existingItem.data.description || "")
+      : ""
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -36,8 +40,8 @@ export function JournalDialog({
     setBusy(true);
     setError("");
     try {
-      const title = `Journal - ${dateStr}`;
-      await onSave(title, text, dateStr, existingItem);
+      const title = `Journal - ${safeDateStr}`;
+      await onSave(title, text, safeDateStr, existingItem);
       onClose();
     } catch (err) {
       console.error("Journal save error:", err);
@@ -49,7 +53,7 @@ export function JournalDialog({
 
   return (
     <Modal
-      title={`📖 Journal · ${formatDate(dateStr, { weekday: "long", month: "long", day: "numeric" }, localeFor(language))}`}
+      title={`📖 Journal · ${formatDate(safeDateStr, { weekday: "long", month: "long", day: "numeric" }, localeFor(language))}`}
       eyebrow="ezlife26 · PERSONAL NOTEBOOK"
       onClose={onClose}
       disableClose={busy}

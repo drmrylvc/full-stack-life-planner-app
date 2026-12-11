@@ -383,10 +383,10 @@ export default function Planner() {
     {journalDate && (
       <JournalDialog
         dateStr={journalDate}
-        existingItem={workspace?.items.find((item: any) => item.kind === "note" && (
-          item.title === `Journal - ${journalDate}` ||
-          item.title?.includes(journalDate) ||
-          item.data?.date === journalDate
+        existingItem={workspace?.items?.find((item: any) => item?.kind === "note" && (
+          item?.title === `Journal - ${journalDate}` ||
+          item?.title?.includes(journalDate) ||
+          item?.data?.date === journalDate
         )) || null}
         language={language}
         onClose={() => setJournalDate(null)}
@@ -399,7 +399,7 @@ export default function Planner() {
     )}
 
     {/* 📥 PRESERVE ACCOUNTS, SCREEN SETTINGS, AND MANIFEST FILES SECURELY BELOW */}
-    {previewFile && <FilePreviewDialog file={workspace.items.find((item) => item.id === previewFile.id) || previewFile} area={workspace.areas.find((area) => area.id === previewFile.areaId)} onClose={() => setPreviewFile(null)} onEdit={edit} onDelete={async (val) => { await remove({ kind: "file", item: val.item } as any); setPreviewFile(null); window.location.reload(); }}/>}
+    {previewFile && <FilePreviewDialog file={workspace?.items?.find((item) => item?.id === previewFile?.id) || previewFile} area={workspace?.areas?.find((area) => area?.id === previewFile?.areaId)} onClose={() => setPreviewFile(null)} onEdit={edit} onDelete={async (val) => { await remove({ kind: "file", item: val.item } as any); setPreviewFile(null); window.location.reload(); }}/>}
     {authMode && <AuthDialog initialMode={authMode} isDemo={user.isDemo} onClose={() => setAuthMode(null)} onSubmit={handleAuth}/>}
     {settingsOpen && <SettingsDialog workspace={workspace} onClose={() => setSettingsOpen(false)} onSave={saveProfile} onLogout={handleLogout} onSignUp={() => setAuthMode("signup")} onExport={exportData} onInstall={() => { setSettingsOpen(false); setMobileAccessOpen(true); }}/>}
     {helpOpen && <HelpDialog onClose={() => setHelpOpen(false)}/>}
