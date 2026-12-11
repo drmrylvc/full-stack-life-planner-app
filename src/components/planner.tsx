@@ -339,7 +339,7 @@ export default function Planner() {
     {quickAdd && <AddAnythingDialog onClose={() => setQuickAdd(false)} onChoose={create}/>}
 
     {/* 🚀 THE ARCHITECTURAL PLUG: CORRECTLY ROUTING CHORES INTO THE TASK EDITOR ENGINE */}
-    {editor && ((editor.kind === "chore" && !editor.item?.title?.includes("🔄"))
+    {editor && (editor.kind === "chore" && !editor.item?.title?.includes("🔄")
       ? <TaskEditor
           key={editor.item?.id || "new-task"}
           editor={editor}
@@ -383,7 +383,11 @@ export default function Planner() {
     {journalDate && (
       <JournalDialog
         dateStr={journalDate}
-        existingItem={workspace?.items.find((item: any) => item.kind === "note" && (item.title?.includes(journalDate) || item.data?.date === journalDate || item.data?.isJournal)) || null}
+        existingItem={workspace?.items.find((item: any) => item.kind === "note" && (
+          item.title === `Journal - ${journalDate}` ||
+          item.title?.includes(journalDate) ||
+          item.data?.date === journalDate
+        )) || null}
         language={language}
         onClose={() => setJournalDate(null)}
         onSave={handleSaveJournal}
@@ -392,7 +396,6 @@ export default function Planner() {
           setJournalDate(null);
         }}
       />
-    )}
     )}
 
     {/* 📥 PRESERVE ACCOUNTS, SCREEN SETTINGS, AND MANIFEST FILES SECURELY BELOW */}

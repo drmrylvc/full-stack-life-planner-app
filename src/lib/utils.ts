@@ -19,16 +19,26 @@ export function addDays(value: string, amount: number): string {
 }
 
 export function headlineDate(value: string, locale = "en-GB"): string {
-  if (locale.startsWith("en")) {
-    const parts = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" }).formatToParts(parseDate(value));
-    const part = (type: string) => parts.find((item) => item.type === type)?.value || "";
-    return `${part("weekday")} ${part("day")} ${part("month")}`;
+  const d = parseDate(value);
+  try {
+    if (locale.startsWith("en")) {
+      const parts = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" }).formatToParts(d);
+      const part = (type: string) => parts.find((item) => item.type === type)?.value || "";
+      return `${part("weekday")} ${part("day")} ${part("month")}`;
+    }
+    return d.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" });
+  } catch (e) {
+    return d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
   }
-  return parseDate(value).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" });
 }
 
-export function formatDate(value: string, options: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" }, locale = "en-US"): string {
-  return parseDate(value).toLocaleDateString(locale, options);
+export function formatDate(value?: string | null, options: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" }, locale = "en-US"): string {
+  const d = parseDate(value);
+  try {
+    return d.toLocaleDateString(locale || "en-US", options);
+  } catch (e) {
+    return d.toLocaleDateString("en-US", options);
+  }
 }
 
 export function dateLabel(value: string): string {

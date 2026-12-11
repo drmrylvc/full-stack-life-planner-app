@@ -588,7 +588,11 @@ export default function Dashboard({ workspace, pending, date, onView, onCreate, 
         {/* Personal Journal Section under Tasks */}
         {(() => {
           const selectedDateStr = date || dateISO();
-          const existingJournal = items.find((item: any) => item.kind === "note" && (item.title?.includes(selectedDateStr) || item.data?.date === selectedDateStr || item.data?.isJournal));
+          const existingJournal = items.find((item: any) => item.kind === "note" && (
+            item.title === `Journal - ${selectedDateStr}` ||
+            item.title?.includes(selectedDateStr) ||
+            item.data?.date === selectedDateStr
+          ));
 
           const handleJournalClick = () => {
             if (onOpenJournal) {
