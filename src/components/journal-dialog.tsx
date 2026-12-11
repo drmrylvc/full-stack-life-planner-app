@@ -11,7 +11,7 @@ import { Modal, Spinner } from "./ui";
 class JournalErrorBoundary extends Component<{ children: ReactNode; onClose: () => void }, { hasError: boolean; errorMsg: string }> {
   state = { hasError: false, errorMsg: "" };
   static getDerivedStateFromError(error: Error) {
-    return { hasError: true, errorMsg: error.message || "Unknown error" };
+    return { hasError: true, errorMsg: error?.message || String(error) || "Unknown error" };
   }
   componentDidCatch(error: Error, errorInfo: any) {
     console.error("JournalDialog crashed:", error, errorInfo);
@@ -19,11 +19,11 @@ class JournalErrorBoundary extends Component<{ children: ReactNode; onClose: () 
   render() {
     if (this.state.hasError) {
       return (
-        <Modal title="Journal" eyebrow="ezlife26" onClose={this.props.onClose} wide={false}>
+        <Modal title="Journal Error" eyebrow="ezlife26" onClose={this.props.onClose} wide={false}>
           <div style={{ padding: "20px", textAlign: "center", display: "flex", flexDirection: "column", gap: "12px", alignItems: "center" }}>
             <AlertCircle size={36} color="#ef4444" />
-            <h3 style={{ fontSize: "16px", fontWeight: "700", color: "#16132c", margin: 0 }}>Couldn't load journal page</h3>
-            <p style={{ fontSize: "13px", color: "#64748b", margin: 0 }}>{this.state.errorMsg}</p>
+            <h3 style={{ fontSize: "16px", fontWeight: "700", color: "#16132c", margin: 0 }}>Journal Error</h3>
+            <p style={{ fontSize: "12px", color: "#ef4444", margin: 0, whiteSpace: "pre-wrap", fontFamily: "monospace", textAlign: "left", background: "#f8fafc", padding: "12px", borderRadius: "8px", width: "100%", maxHeight: "200px", overflow: "auto" }}>{this.state.errorMsg}</p>
             <button className="button primary" onClick={this.props.onClose} style={{ marginTop: "10px" }}>Close</button>
           </div>
         </Modal>
