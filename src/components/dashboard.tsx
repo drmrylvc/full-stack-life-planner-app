@@ -597,12 +597,15 @@ export default function Dashboard({ workspace, pending, date, onView, onCreate, 
           const handleJournalClick = (e?: any) => {
             if (e && typeof e.stopPropagation === "function") e.stopPropagation();
             if (e && typeof e.preventDefault === "function") e.preventDefault();
-            if (onOpenJournal) {
-              onOpenJournal(selectedDateStr);
-            } else if (existingJournal) {
-              onEdit(existingJournal);
+            if (existingJournal) {
+              onEdit({ ...existingJournal, isJournal: true, journalDate: selectedDateStr });
             } else {
-              onCreate("note");
+              onEdit({
+                kind: "note",
+                isJournal: true,
+                journalDate: selectedDateStr,
+                item: null
+              });
             }
           };
 
