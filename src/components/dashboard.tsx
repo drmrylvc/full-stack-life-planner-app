@@ -133,7 +133,6 @@ export default function Dashboard({ workspace, pending, date, onView, onCreate, 
 
   const calTheme = AREA_THEMES[sectionColors.calendar || "lavender"];
   const tasksTheme = AREA_THEMES[sectionColors.tasks || "mint"];
-  const journalTheme = AREA_THEMES[sectionColors.journal || "rose"];
 
   const habits = items.filter((item: any) => item.kind === "habit");
   const doneHabits = habits.filter((item: any) => item.kind === "habit" && item.data.history?.includes(dateISO())).length;
@@ -584,113 +583,6 @@ export default function Dashboard({ workspace, pending, date, onView, onCreate, 
             <Row key={item.id} item={item} pending={pending} meta={areaFor(item)?.name || t("tasks")} onEdit={onEdit} onToggle={onToggle} onDelete={onDelete} language={language}/>
           )) : <Empty text={t("noTasks")} action={t("addTask")} onAction={() => onCreate("chore")}/>}
         </Accordion>
-
-        {/* Personal Journal Section under Tasks */}
-        {(() => {
-          const selectedDateStr = date || dateISO();
-          const existingJournal = items.find((item: any) => item.kind === "note" && (
-            item.title === `Journal - ${selectedDateStr}` ||
-            item.title?.includes(selectedDateStr) ||
-            item.data?.date === selectedDateStr
-          ));
-
-          const handleJournalClick = (e?: any) => {
-            if (e && typeof e.stopPropagation === "function") e.stopPropagation();
-            if (e && typeof e.preventDefault === "function") e.preventDefault();
-            if (existingJournal) {
-              onEdit({ ...existingJournal, isJournal: true, journalDate: selectedDateStr });
-            } else {
-              onEdit({
-                kind: "note",
-                isJournal: true,
-                journalDate: selectedDateStr,
-                item: null
-              });
-            }
-          };
-
-          return (
-            <div>
-              <div className="snap-section-head" style={{ marginTop: "16px", marginBottom: "6px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <div>
-                  <h2>{language === "tr" ? "KİŞİSEL GÜNLÜK" : "PERSONAL JOURNAL"}</h2>
-                  <p>{formatDate(selectedDateStr, { weekday: "long", month: "long", day: "numeric" }, localeFor(language))}</p>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <SectionColorPicker
-                    current={sectionColors.journal || "rose"}
-                    onChange={(color) => changeSectionColor("journal", color)}
-                    language={language}
-                  />
-                  <button type="button" onClick={handleJournalClick}>
-                    {existingJournal ? (language === "tr" ? "Günlüğü Aç" : "Open Journal") : (language === "tr" ? "Günlük Yaz" : "Write Journal")}
-                  </button>
-                </div>
-              </div>
-
-              <div style={{ backgroundColor: "#ffffff", borderRadius: "20px", padding: "18px 20px", border: "1px solid #e2e8f0", boxShadow: "0 8px 24px rgba(32, 28, 64, 0.05)", marginBottom: "14px" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                    <span style={{ width: "42px", height: "42px", borderRadius: "14px", display: "inline-flex", alignItems: "center", justifyContent: "center", background: journalTheme.gradient, color: "#ffffff", flexShrink: 0, boxShadow: "0 4px 12px rgba(0,0,0,0.12)" }}>
-                      <BookOpen size={20} color="#ffffff"/>
-                    </span>
-                    <div>
-                      <strong style={{ fontSize: "16px", fontWeight: "750", color: "#16132c", display: "block" }}>
-                        {language === "tr" ? "Kişisel Günlük Sayfası" : "Personal Journal Notebook"}
-                      </strong>
-                      <small style={{ color: "#8b93a7", fontSize: "13px" }}>
-                        {formatDate(selectedDateStr, { weekday: "long", month: "long", day: "numeric" }, localeFor(language))}
-                      </small>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleJournalClick}
-                    style={{
-                      padding: "7px 16px",
-                      backgroundColor: "#16132c",
-                      color: "#ffffff",
-                      borderRadius: "20px",
-                      fontSize: "12px",
-                      fontWeight: "700",
-                      border: "none",
-                      cursor: "pointer",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "6px"
-                    }}
-                  >
-                    <Pencil size={13} />
-                    {existingJournal ? (language === "tr" ? "Günlüğü Aç" : "Open Journal") : (language === "tr" ? "Not / Günlük Yaz" : "Write Journal")}
-                  </button>
-                </div>
-
-                <div
-                  style={{
-                    padding: "14px",
-                    backgroundColor: "#f8fafc",
-                    borderRadius: "14px",
-                    border: existingJournal ? "1px solid #e2e8f0" : "1px dashed #cbd5e1"
-                  }}
-                >
-                  {existingJournal ? (
-                    <p style={{ fontSize: "13px", color: "#334155", margin: 0, lineHeight: 1.6, fontStyle: "italic" }}>
-                      "{existingJournal.data.description?.slice(0, 180) || (language === "tr" ? "Boş günlük sayfası..." : "Blank journal page...")}"
-                    </p>
-                  ) : (
-                    <div style={{ textAlign: "center", padding: "6px 0" }}>
-                      <p style={{ fontSize: "13px", color: "#64748b", margin: 0, fontWeight: "500" }}>
-                        {language === "tr"
-                          ? `Dokunarak ${formatDate(selectedDateStr)} tarihi için boş bir sayfa açın ve kişisel günlüğünüzü yazın...`
-                          : `Tap to open a blank page and write your personal journal for ${formatDate(selectedDateStr)}...`}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          );
-        })()}
 
         <Accordion icon={<FolderOpen size={18}/>} iconClass="files" title={t("recentFiles")} subtitle={t("filesHint")} badge={t("filesBadge", { n: files.length })} open={open.files} onToggle={() => toggle("files")} onAdd={() => onCreate("file")}>
           {files.slice(0, 4).map((file: any) => <button className="snap-file" key={file.id} onClick={() => onFile(file)}><FileGlyph item={file}/><span><strong>{file.title}</strong><small>{humanSize(file.data.fileSize)}</small></span></button>)}
