@@ -666,13 +666,11 @@ export default function Dashboard({ workspace, pending, date, onView, onCreate, 
                 </div>
 
                 <div
-                  onClick={handleJournalClick}
                   style={{
                     padding: "14px",
                     backgroundColor: "#f8fafc",
                     borderRadius: "14px",
-                    border: existingJournal ? "1px solid #e2e8f0" : "1px dashed #cbd5e1",
-                    cursor: "pointer"
+                    border: existingJournal ? "1px solid #e2e8f0" : "1px dashed #cbd5e1"
                   }}
                 >
                   {existingJournal ? (
