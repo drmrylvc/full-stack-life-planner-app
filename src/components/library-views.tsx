@@ -256,10 +256,6 @@ export function AreasView({ workspace, pending, areaId, onAreaFilter, onCreate, 
                       </button>
                       <div className="managed-area-footer">
                         <span><StickyNote size={13}/>{notes}<FolderOpen size={13}/>{files}</span>
-                        <div>
-                          <button className="icon-button" aria-label={`Edit ${area.name}`} onClick={() => onEditArea(area)}><Pencil size={14}/></button>
-                          <button className="icon-button" aria-label={`Delete ${area.name}`} onClick={() => onDelete({ kind: "area", area })}><Trash2 size={14}/></button>
-                        </div>
                       </div>
                     </article>;
                   })}
