@@ -333,9 +333,6 @@ export default function Planner() {
 
     {quickAdd && <AddAnythingDialog onClose={() => setQuickAdd(false)} onChoose={create}/>}
 
-    {/* 🚀 THE FIXED INLINE WORKSPACE ROUTING LINKING CARD TRIGGERS TO SYSTEM REMOVE ACTIONS */}
-    {quickAdd && <AddAnythingDialog onClose={() => setQuickAdd(false)} onChoose={create}/>}
-
     {/* 🚀 THE ARCHITECTURAL PLUG: CORRECTLY ROUTING CHORES INTO THE TASK EDITOR ENGINE */}
     {editor && (editor.kind === "chore" && !editor.item?.title?.includes("🔄")
       ? <TaskEditor
