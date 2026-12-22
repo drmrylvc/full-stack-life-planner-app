@@ -1,27 +1,39 @@
 "use client";
 
 export async function requestNotificationPermission(): Promise<boolean> {
-  if (typeof window === "undefined" || !("Notification" in window)) {
-    return false;
-  }
-  if (Notification.permission === "granted") {
-    return true;
-  }
-  if (Notification.permission !== "denied") {
-    try {
-      const permission = await Notification.requestPermission();
-      return permission === "granted";
-    } catch (e) {
-      console.error("Notification permission error:", e);
+  if (typeof window === "undefined") return false;
+
+  // 1. Check Web Notification permission
+  if ("Notification" in window) {
+    if (Notification.permission === "granted") {
+      return true;
+    }
+    if (Notification.permission !== "denied") {
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission === "granted") return true;
+      } catch (e) {
+        console.error("Web notification permission error:", e);
+      }
     }
   }
+
+  // 2. Check Capacitor Native Local Notifications permission
+  try {
+    const win = window as any;
+    if (win.Capacitor && win.Capacitor.Plugins && win.Capacitor.Plugins.LocalNotifications) {
+      const result = await win.Capacitor.Plugins.LocalNotifications.requestPermissions();
+      return result?.display === "granted";
+    }
+  } catch (e) {
+    console.error("Capacitor local notifications permission error:", e);
+  }
+
   return false;
 }
 
-export function scheduleTaskReminder(title: string, dateStr: string, timeStr?: string, reminderOption: string = "at_time") {
-  if (typeof window === "undefined" || !("Notification" in window) || Notification.permission !== "granted") {
-    return;
-  }
+export async function scheduleTaskReminder(title: string, dateStr: string, timeStr?: string, reminderOption: string = "at_time") {
+  if (typeof window === "undefined") return;
 
   try {
     const [year, month, day] = (dateStr || "").split("-").map(Number);
@@ -48,22 +60,48 @@ export function scheduleTaskReminder(title: string, dateStr: string, timeStr?: s
     const notificationTime = new Date(eventTime.getTime() - offsetMinutes * 60 * 1000);
     const delay = notificationTime.getTime() - Date.now();
 
-    if (delay > 0 && delay < 2147483647) {
-      setTimeout(() => {
-        if (Notification.permission === "granted") {
-          new Notification("⏰ Task Reminder: " + title, {
+    // 1. Try Native Capacitor Local Notifications (Phone Push / Alarm)
+    try {
+      const win = window as any;
+      if (win.Capacitor && win.Capacitor.Plugins && win.Capacitor.Plugins.LocalNotifications) {
+        const notificationId = Math.floor(Math.abs(Math.sin(Date.now() + title.length) * 100000));
+        await win.Capacitor.Plugins.LocalNotifications.schedule({
+          notifications: [
+            {
+              title: "⏰ Reminder: " + title,
+              body: `Scheduled for ${timeStr || dateStr}`,
+              id: notificationId,
+              schedule: { at: notificationTime > new Date() ? notificationTime : new Date(Date.now() + 1000) },
+              sound: "default",
+              smallIcon: "ic_stat_icon_config_sample",
+              iconColor: "#8b5cf6"
+            }
+          ]
+        });
+        console.log("Phone reminder scheduled natively via Capacitor LocalNotifications");
+        return;
+      }
+    } catch (nativeErr) {
+      console.log("Native local notifications plugin not available, falling back to Web Notification:", nativeErr);
+    }
+
+    // 2. Fallback to Web Notification API (`setTimeout`)
+    if ("Notification" in window && Notification.permission === "granted") {
+      if (delay > 0 && delay < 2147483647) {
+        setTimeout(() => {
+          new Notification("⏰ Reminder: " + title, {
             body: `Scheduled for ${timeStr || dateStr}`,
             icon: "/icon-192.png",
             tag: `reminder-${title}-${dateStr}`
           });
-        }
-      }, delay);
-    } else if (delay <= 0 && Math.abs(delay) < 60000) {
-      new Notification("⏰ Task Reminder: " + title, {
-        body: `Scheduled for ${timeStr || dateStr}`,
-        icon: "/icon-192.png",
-        tag: `reminder-${title}-${dateStr}`
-      });
+        }, delay);
+      } else if (delay <= 0 && Math.abs(delay) < 60000) {
+        new Notification("⏰ Reminder: " + title, {
+          body: `Scheduled for ${timeStr || dateStr}`,
+          icon: "/icon-192.png",
+          tag: `reminder-${title}-${dateStr}`
+        });
+      }
     }
   } catch (e) {
     console.error("Error scheduling reminder:", e);
