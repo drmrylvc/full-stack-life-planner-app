@@ -579,56 +579,7 @@ export function EditorDialog({ editor, workspace, date, language = "en", onClose
               </>
             )}
 
-            {/* Life Area customization */}
-            {isArea && (
-              <>
-                <div className="form-field">
-                  <span>Choose an emoji</span>
-                  <div className="emoji-picker" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                    {EMOJIS.map((e) => (
-                      <button key={e} type="button" className={emoji === e ? "selected" : ""} onClick={() => setEmoji(e)} style={{ fontSize: '20px', padding: '6px 10px', borderRadius: '8px', border: emoji === e ? '2px solid #8b5cf6' : '1px solid #e5dff0', background: emoji === e ? '#eee5ff' : '#f8f5fc', cursor: 'pointer' }}>
-                        {e}
-                      </button>
-                    ))}
-                  </div>
-                </div>
 
-                <label className="form-field">
-                  <span>Description <small>Optional</small></span>
-                  <textarea rows={2} maxLength={500} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Give this part of life a little intention…"/>
-                </label>
-
-                <div className="form-field">
-                  <span>Theme color</span>
-                  <div className="color-picker" style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '8px' }}>
-                    {(["lavender", "blue", "peach", "rose", "mint", "sand"] as AreaColor[]).map((c) => (
-                      <button key={c} type="button" className={color === c ? "selected" : ""} onClick={() => setColor(c)} style={{ background: AREA_COLORS[c].background, color: AREA_COLORS[c].text, border: color === c ? '2px solid #8b5cf6' : 'none', borderRadius: '10px', padding: '10px 4px', fontWeight: '600', cursor: 'pointer', textAlign: 'center', fontSize: '11px' }}>
-                        {c}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )}
-
-            {!isArea && (
-              <label className="form-field">
-                <span>{editor.kind === "file" ? (language === "tr" ? "Klasör / Yaşam Alanı" : "Folder / Life Area") : "Life area"} <small>Optional</small></span>
-                <select value={areaId} onChange={(event) => setAreaId(event.target.value)}>
-                  <option value="">Personal · No folder</option>
-                  {savedAreas.map((area) => (
-                    <option key={area.id} value={area.id}>{area.emoji} {area.name}</option>
-                  ))}
-                </select>
-              </label>
-            )}
-
-            {!isArea && (
-              <label className="form-field">
-                <span>{editor.kind === "note" ? "Your thought" : "Notes & details"} <small>Optional</small></span>
-                <textarea rows={3} maxLength={12000} value={description} onChange={(event) => setDescription(event.target.value)} placeholder={editor.kind === "note" ? "A thought worth keeping…" : "Any details you want to remember…"}/>
-              </label>
-            )}
 
             {editor.kind === "file" && (
               <>
