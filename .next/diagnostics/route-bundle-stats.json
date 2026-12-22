@@ -1,10 +1,10 @@
 [
   {
     "route": "/",
-    "firstLoadUncompressedJsBytes": 637713,
+    "firstLoadUncompressedJsBytes": 629486,
     "firstLoadChunkPaths": [
       ".next\\static\\chunks\\3qfy96eoyh-ek.js",
-      ".next\\static\\chunks\\14vf5ejv52ra1.js",
+      ".next\\static\\chunks\\0al5ldkxdyekh.js",
       ".next\\static\\chunks\\0xa--a0onjdk5.js",
       ".next\\static\\chunks\\09glccbof9chh.js",
       ".next\\static\\chunks\\23e6jep2anmtk.js",
